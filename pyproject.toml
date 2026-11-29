@@ -9,7 +9,8 @@ description = "Librería para leer, validar y procesar datos de ensayos geológi
 readme = "README.md"
 license = "MIT"
 authors = [
-    { name = "Rodrigo", email = "martinhq30@gmail.com" }
+    { name = "Rodrigo", email = "martinhq30@gmail.com" },
+    { name = "MaverickSeb" },
 ]
 requires-python = ">=3.10"
 keywords = ["mining", "geology", "assay", "drillhole", "compositing", "minería", "sondajes"]

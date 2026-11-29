@@ -143,6 +143,11 @@ validar_integridad_referencial(df_collar, df)
 
 `guardar_csv()` acepta parámetros opcionales `separador` y `codificacion`. Por defecto usa coma (`,`) como separador, el estándar universal de CSV. Si vas a abrir el archivo con doble clic en Excel configurado en español, usa `separador=";"` para evitar que todo aparezca en una sola columna.
 
+## Autores
+
+- **Rodrigo** ([@martinhq30-hub](https://github.com/martinhq30-hub))
+- **MaverickSeb** ([@maverickseb-gif](https://github.com/maverickseb-gif))
+
 ## Licencia
 
 MIT — ver [LICENSE](https://github.com/martinhq30-hub/assaycalc/blob/main/LICENSE) para más detalles.
