@@ -48,6 +48,9 @@ assaycalc = "assaycalc.cli:main"
 Repositorio = "https://github.com/martinhq30-hub/assaycalc"
 Incidencias = "https://github.com/martinhq30-hub/assaycalc/issues"
 
+[tool.hatch.build.targets.sdist]
+exclude = ["docs/*.pdf"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/assaycalc"]
 

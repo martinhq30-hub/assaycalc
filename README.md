@@ -7,6 +7,13 @@
 
 Herramientas en Python para el procesamiento y validación de datos de assay geológico (sondajes de exploración minera).
 
+## Manual de usuario
+
+Guía completa con instalación, preparación de datos, uso desde la terminal y desde Python, explicación del compositado paso a paso, mensajes de error y glosario:
+
+- 📘 [Manual de usuario en español (PDF)](docs/assaycalc_manual_es.pdf)
+- 📗 [Manuale d'uso in italiano (PDF)](docs/assaycalc_manuale_it.pdf)
+
 ## Instalación
 
 ```bash
