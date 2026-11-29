@@ -73,8 +73,17 @@ def componer_assay(
                 fila = {"hole_id": hole_id, "from": inicio, "to": fin}
 
                 for columna in columnas_ley:
-                    ley_ponderada = (interseccion[columna] * largos).sum() / largos.sum()
-                    fila[columna] = round(ley_ponderada, 3)
+                    # Los tramos sin ley (NaN) no se cuentan como ley cero:
+                    # se excluyen del promedio para no diluir el compósito.
+                    con_dato = interseccion[columna].notna()
+                    largo_con_dato = largos[con_dato].sum()
+                    if largo_con_dato > 0:
+                        ley_ponderada = (
+                            interseccion.loc[con_dato, columna] * largos[con_dato]
+                        ).sum() / largo_con_dato
+                        fila[columna] = round(ley_ponderada, 3)
+                    else:
+                        fila[columna] = float("nan")
 
                 resultados.append(fila)
 

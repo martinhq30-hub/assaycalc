@@ -125,6 +125,35 @@ def test_componer_assay_pondera_correctamente_intervalo_parcial():
     assert resultado["Cu_pct"].tolist() == [1.0, 1.0]
 
 
+def test_componer_assay_ignora_tramos_sin_ley():
+    # 0-1m con ley 1.0 y 1-2m sin muestra: la ley faltante no debe contarse
+    # como cero (eso daría 0.5 y diluiría el compósito).
+    df = pd.DataFrame({
+        "hole_id": ["DDH-01", "DDH-01"],
+        "from": [0.0, 1.0],
+        "to": [1.0, 2.0],
+        "Cu_pct": [1.0, None],
+    })
+
+    resultado = componer_assay(df, longitud_composito=2.0, columnas_ley=["Cu_pct"])
+
+    assert resultado.loc[0, "Cu_pct"] == 1.0
+
+
+def test_componer_assay_devuelve_nan_si_el_composito_no_tiene_ley():
+    df = pd.DataFrame({
+        "hole_id": ["DDH-01", "DDH-01"],
+        "from": [0.0, 2.0],
+        "to": [2.0, 4.0],
+        "Cu_pct": [None, 0.8],
+    })
+
+    resultado = componer_assay(df, longitud_composito=2.0, columnas_ley=["Cu_pct"])
+
+    assert pd.isna(resultado.loc[0, "Cu_pct"])
+    assert resultado.loc[1, "Cu_pct"] == 0.8
+
+
 def test_componer_assay_devuelve_dataframe_vacio_si_no_hay_datos():
     df_vacio = pd.DataFrame(columns=["hole_id", "from", "to", "Cu_pct"])
 

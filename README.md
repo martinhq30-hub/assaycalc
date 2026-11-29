@@ -1,5 +1,10 @@
 # assaycalc
 
+[![PyPI](https://img.shields.io/pypi/v/assaycalc)](https://pypi.org/project/assaycalc/)
+[![Python](https://img.shields.io/pypi/pyversions/assaycalc)](https://pypi.org/project/assaycalc/)
+[![tests](https://github.com/martinhq30-hub/assaycalc/actions/workflows/tests.yml/badge.svg)](https://github.com/martinhq30-hub/assaycalc/actions/workflows/tests.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+
 Herramientas en Python para el procesamiento y validación de datos de assay geológico (sondajes de exploración minera).
 
 ## Instalación
@@ -54,6 +59,8 @@ Si alguna validación falla, se lanza un `ValueError` con el detalle del problem
 ## Compositado
 
 `componer_assay()` divide cada sondaje en intervalos de longitud fija (por ejemplo, cada 2 metros) y calcula, para cada ley indicada en `columnas_ley`, el promedio ponderado por la longitud de cada intervalo original que cae dentro del compósito.
+
+Los tramos sin ley (celdas vacías, por ejemplo intervalos no muestreados) **no se cuentan como ley cero**: se excluyen del promedio para no diluir el compósito. Si un compósito no tiene ningún tramo con dato, su ley queda vacía (`NaN`).
 
 ## Trabajando con Collar (ubicación de sondajes)
 
