@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "assaycalc"
-version = "0.2.2"
+version = "0.3.0"
 description = "Librería para leer, validar y procesar datos de ensayos geológicos (assay) de sondajes mineros."
 readme = "README.md"
 license = "MIT"
@@ -12,6 +12,22 @@ authors = [
     { name = "Rodrigo", email = "martinhq30@gmail.com" }
 ]
 requires-python = ">=3.10"
+keywords = ["mining", "geology", "assay", "drillhole", "compositing", "minería", "sondajes"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
 
 dependencies = [
     "pandas>=2.0",
@@ -25,5 +41,18 @@ dev = [
     "ruff>=0.5",
 ]
 
+[project.scripts]
+assaycalc = "assaycalc.cli:main"
+
+[project.urls]
+Repositorio = "https://github.com/martinhq30-hub/assaycalc"
+Incidencias = "https://github.com/martinhq30-hub/assaycalc/issues"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/assaycalc"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

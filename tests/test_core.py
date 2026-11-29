@@ -4,15 +4,15 @@ import pandas as pd
 import pytest
 
 from assaycalc.core import (
-    leer_csv_assay,
-    validar_assay,
     componer_assay,
     guardar_csv,
+    leer_csv_assay,
     leer_csv_collar,
+    resumen_leyes,
+    validar_assay,
     validar_collar,
     validar_integridad_referencial,
 )
-
 
 # ---------- Fixtures ----------
 
@@ -229,3 +229,69 @@ def test_leer_csv_collar_respeta_separador_personalizado(tmp_path):
 
     assert list(df.columns) == ["hole_id", "x", "y", "z"]
     assert df.loc[0, "hole_id"] == "DDH-01"
+
+# ---------- Tests: mejoras 0.3.0 ----------
+
+def test_validar_assay_falla_con_from_o_to_vacio(df_valido):
+    df_valido.loc[1, "to"] = None
+
+    with pytest.raises(ValueError, match="'from' o 'to' vacío"):
+        validar_assay(df_valido, columnas_ley=["Cu_pct"])
+
+
+def test_componer_assay_informa_longitud_muestreada():
+    # Sondaje de 0 a 3 m compositado cada 2 m: el segundo compósito solo
+    # tiene 1 m muestreado.
+    df = pd.DataFrame({"hole_id": ["DDH-01"], "from": [0.0], "to": [3.0], "Cu_pct": [1.0]})
+
+    resultado = componer_assay(df, longitud_composito=2.0, columnas_ley=["Cu_pct"])
+
+    assert resultado["longitud_muestreada"].tolist() == [2.0, 1.0]
+
+
+def test_componer_assay_descarta_compositos_cortos():
+    df = pd.DataFrame({"hole_id": ["DDH-01"], "from": [0.0], "to": [3.0], "Cu_pct": [1.0]})
+
+    resultado = componer_assay(
+        df, longitud_composito=2.0, columnas_ley=["Cu_pct"], longitud_minima=1.5
+    )
+
+    assert resultado["from"].tolist() == [0.0]
+
+
+def test_componer_assay_rechaza_longitud_no_positiva(df_valido):
+    with pytest.raises(ValueError, match="mayor que cero"):
+        componer_assay(df_valido, longitud_composito=0, columnas_ley=["Cu_pct"])
+
+
+def test_componer_assay_vacio_conserva_columnas():
+    df_vacio = pd.DataFrame(columns=["hole_id", "from", "to", "Cu_pct"])
+
+    resultado = componer_assay(df_vacio, longitud_composito=2.0, columnas_ley=["Cu_pct"])
+
+    assert list(resultado.columns) == ["hole_id", "from", "to", "longitud_muestreada", "Cu_pct"]
+
+
+def test_resumen_leyes_calcula_media_ponderada():
+    # 1 m con 1.0 y 3 m con 2.0: media simple 1.5, ponderada (1 + 6) / 4 = 1.75
+    df = pd.DataFrame({
+        "hole_id": ["DDH-01", "DDH-01", "DDH-01"],
+        "from": [0.0, 1.0, 4.0],
+        "to": [1.0, 4.0, 5.0],
+        "Cu_pct": [1.0, 2.0, None],
+    })
+
+    resumen = resumen_leyes(df, columnas_ley=["Cu_pct"]).iloc[0]
+
+    assert resumen["muestras"] == 2
+    assert resumen["vacias"] == 1
+    assert resumen["media"] == 1.5
+    assert resumen["media_ponderada"] == 1.75
+
+
+def test_leer_csv_assay_sugiere_separador(tmp_path):
+    ruta = tmp_path / "assay_excel.csv"
+    ruta.write_text("hole_id;from;to;Cu_pct\nDDH-01;0.0;2.0;0.5\n")
+
+    with pytest.raises(ValueError, match="prueba separador=';'"):
+        leer_csv_assay(str(ruta), columnas_ley=["Cu_pct"])
